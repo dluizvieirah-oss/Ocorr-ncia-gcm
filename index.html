@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCM Matão — Registro de Ocorrências</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16283D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GCM Matão">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --ink:#16283D;
+  --ink-2:#1F3A54;
+  --slate:#33526D;
+  --slate-soft:#5C7A93;
+  --paper:#E9EDF0;
+  --card:#FFFFFF;
+  --line:#D3DBE1;
+  --gold:#93702E;
+  --gold-soft:#C9A662;
+  --crimson:#8C2F39;
+  --green:#3C6E47;
+  --text:#1B2733;
+  --text-soft:#5A6B78;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--text);
+  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  min-height:100vh;
+}
+.serif{font-family:'Source Serif 4',Georgia,serif;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+/* ===== Header ===== */
+.topbar{
+  background:linear-gradient(180deg,var(--ink) 0%,var(--ink-2) 100%);
+  color:#EDF1F4;
+  padding:22px 28px 20px;
+  box-shadow:0 4px 14px rgba(15,25,40,.25);
+  position:relative;
+  z-index:5;
+}
+.topbar-inner{
+  max-width:1180px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+.seal{
+  width:58px;height:58px;border-radius:50%;
+  border:2px solid var(--gold-soft);
+  display:flex;align-items:center;justify-content:center;
+  flex:none;
+  background:radial-gradient(circle at 35% 30%, #24425F, #142234);
+  position:relative;
+}
+.seal::before{
+  content:"";
+  position:absolute;inset:5px;
+  border:1px solid rgba(201,166,98,.55);
+  border-radius:50%;
+}
+.seal span{
+  font-family:'Source Serif 4',serif;
+  font-weight:700;font-size:15px;letter-spacing:.5px;
+  color:var(--gold-soft);
+}
+.title-block{flex:1;min-width:0;}
+.eyebrow{
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold-soft);font-weight:600;margin:0 0 3px;
+}
+.title-block h1{
+  font-family:'Source Serif 4',serif;
+  font-size:22px;font-weight:600;margin:0;letter-spacing:.2px;
+  color:#F3F6F8;
+}
+.title-block .sub{
+  font-size:12.5px;color:#AEBFCC;margin-top:3px;
+}
+.topbar-meta{
+  text-align:right;font-size:11.5px;color:#9FB2C1;
+  flex:none;
+  line-height:1.5;
+}
+.topbar-meta .clock{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:15px;color:#EDF1F4;font-weight:600;letter-spacing:.5px;
+}
+
+.tabs{
+  max-width:1180px;margin:16px auto 0;
+  display:flex;gap:6px;
+}
+.tab-btn{
+  background:transparent;border:1px solid rgba(237,241,244,.18);
+  color:#C9D5DE;padding:9px 18px;font-size:13.5px;font-weight:500;
+  border-radius:6px 6px 0 0;cursor:pointer;font-family:inherit;
+  transition:.15s;
+}
+.tab-btn.active{background:var(--paper);color:var(--ink);border-color:var(--paper);font-weight:600;}
+.tab-btn:not(.active):hover{background:rgba(237,241,244,.08);}
+
+/* ===== Layout ===== */
+main{max-width:1180px;margin:0 auto;padding:28px 28px 80px;}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  box-shadow:0 1px 3px rgba(20,30,45,.06);
+}
+.section{
+  border-bottom:1px solid var(--line);
+  padding:22px 26px;
+}
+.section:last-child{border-bottom:none;}
+.section-head{
+  display:flex;align-items:baseline;gap:12px;margin-bottom:16px;
+}
+.section-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;font-weight:600;color:var(--gold);
+  background:#F3EEE1;border:1px solid #E3D6B8;
+  padding:2px 8px;border-radius:4px;flex:none;
+}
+.section-head h2{
+  font-family:'Source Serif 4',serif;
+  font-size:17px;margin:0;color:var(--ink);font-weight:600;
+}
+.section-hint{font-size:12px;color:var(--text-soft);margin:-10px 0 16px;}
+
+.grid{display:grid;gap:14px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-3{grid-template-columns:1fr 1fr 1fr;}
+.grid-4{grid-template-columns:1fr 1fr 1fr 1fr;}
+@media(max-width:720px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+
+label{
+  display:block;font-size:11.5px;font-weight:600;color:var(--slate);
+  text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;
+}
+input[type=text],input[type=date],input[type=time],input[type=tel],textarea,select{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;
+  font-family:inherit;font-size:14px;color:var(--text);background:#FCFCFA;
+  transition:.15s border-color;
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--slate-soft);background:#fff;}
+textarea{resize:vertical;min-height:90px;line-height:1.5;}
+.field{margin-bottom:0;}
+
+.checkrow{display:flex;flex-wrap:wrap;gap:10px;}
+.chip{
+  display:flex;align-items:center;gap:7px;
+  border:1px solid var(--line);border-radius:20px;
+  padding:7px 13px 7px 10px;font-size:13px;cursor:pointer;
+  background:#FCFCFA;user-select:none;transition:.15s;
+}
+.chip input{width:15px;height:15px;accent-color:var(--slate);}
+.chip.checked{background:#EAF0F4;border-color:var(--slate-soft);color:var(--ink);font-weight:500;}
+
+/* Envolvidos */
+.envolvido-card{
+  border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:12px;
+  background:#FBFBF9;position:relative;
+}
+.envolvido-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.role-badge{
+  font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;color:#fff;
+}
+.role-Comunicante{background:var(--gold);}
+.role-Vítima{background:var(--slate);}
+.role-Autor\/Suspeito{background:var(--crimson);}
+.role-Testemunha{background:#4A5A68;}
+.role-Conduzido{background:#6B4A8C;}
+.remove-btn{
+  background:none;border:none;color:var(--crimson);font-size:12px;cursor:pointer;
+  font-weight:600;padding:4px 6px;
+}
+.add-btn{
+  background:var(--ink);color:#fff;border:none;padding:10px 18px;border-radius:6px;
+  font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;
+}
+.add-btn.ghost{background:#fff;color:var(--ink);border:1.5px dashed var(--slate-soft);}
+.add-btn:hover{opacity:.9;}
+
+/* Footer actions */
+.form-actions{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 26px;background:#F5F6F3;border-top:1px solid var(--line);
+  border-radius:0 0 10px 10px;
+}
+.btn-primary{
+  background:var(--gold);color:#fff;border:none;padding:12px 26px;border-radius:6px;
+  font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.2px;
+}
+.btn-primary:hover{background:#7E5F25;}
+.btn-text{background:none;border:none;color:var(--text-soft);font-size:13px;cursor:pointer;text-decoration:underline;}
+
+/* ===== List view ===== */
+.list-toolbar{display:flex;gap:10px;margin-bottom:16px;}
+.list-toolbar input{flex:1;}
+.occ-row{
+  display:grid;grid-template-columns:130px 1fr 160px 110px 90px;
+  gap:14px;align-items:center;
+  padding:14px 20px;border-bottom:1px solid var(--line);cursor:pointer;
+}
+.occ-row:hover{background:#F7F8F6;}
+.occ-row:last-child{border-bottom:none;}
+.occ-proto{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--gold);font-weight:600;}
+.occ-nat{font-weight:600;font-size:13.5px;color:var(--ink);}
+.occ-sub{font-size:12px;color:var(--text-soft);margin-top:2px;}
+.occ-date{font-size:12.5px;color:var(--text-soft);}
+.status-pill{
+  font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;
+  padding:4px 10px;border-radius:20px;text-align:center;
+}
+.status-Registrada{background:#E8ECEF;color:var(--slate);}
+.status-Encaminhada{background:#FBEAEA;color:var(--crimson);}
+.status-Resolvida{background:#E7EFE9;color:var(--green);}
+.empty-state{padding:70px 20px;text-align:center;color:var(--text-soft);}
+.empty-state .icon{font-size:34px;margin-bottom:10px;}
+
+/* ===== Detail / print doc ===== */
+.doc{padding:32px 40px;}
+.doc-head{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  border-bottom:2.5px solid var(--ink);padding-bottom:16px;margin-bottom:22px;
+}
+.doc-title{font-family:'Source Serif 4',serif;font-size:19px;font-weight:700;color:var(--ink);margin:0 0 4px;}
+.doc-sub{font-size:12px;color:var(--text-soft);}
+.doc-proto{text-align:right;}
+.doc-proto .num{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:var(--gold);}
+.doc-proto .lbl{font-size:10.5px;color:var(--text-soft);text-transform:uppercase;letter-spacing:.5px;}
+.doc-block{margin-bottom:20px;}
+.doc-block h3{
+  font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--gold);
+  border-bottom:1px solid var(--line);padding-bottom:6px;margin:0 0 10px;font-weight:700;
+}
+.doc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px;font-size:13.5px;}
+.doc-grid div span{display:block;font-size:10.5px;color:var(--text-soft);text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px;}
+.doc-narrative{font-size:14px;line-height:1.75;white-space:pre-wrap;color:var(--text);}
+.doc-envolvido{border-left:3px solid var(--slate-soft);padding:8px 0 8px 14px;margin-bottom:10px;font-size:13.5px;}
+.doc-actions{display:flex;gap:10px;padding:18px 40px 30px;}
+.btn-secondary{background:#fff;border:1.5px solid var(--line);color:var(--ink);padding:10px 20px;border-radius:6px;font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit;}
+.btn-danger{background:#fff;border:1.5px solid #E3B3B7;color:var(--crimson);padding:10px 20px;border-radius:6px;font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit;}
+
+.toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(0);
+  background:var(--ink);color:#fff;padding:13px 24px;border-radius:8px;
+  font-size:13.5px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);
+  z-index:50;display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;
+  transition:opacity .25s, transform .25s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+.toast .dot{width:8px;height:8px;border-radius:50%;background:var(--gold-soft);flex:none;}
+
+footer.app-footer{
+  text-align:center;font-size:11.5px;color:var(--text-soft);padding:20px;
+  max-width:1180px;margin:0 auto;
+}
+
+@media print{
+  .topbar,.tabs,.doc-actions,footer.app-footer,.form-actions{display:none !important;}
+  body{background:#fff;}
+  main{padding:0;max-width:none;}
+  .card{border:none;box-shadow:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="seal"><span>GCM</span></div>
+    <div class="title-block">
+      <p class="eyebrow">Prefeitura Municipal de Matão · Secretaria de Segurança Pública</p>
+      <h1>Guarda Civil Municipal de Matão/SP</h1>
+      <div class="sub">Sistema de Registro de Boletins de Ocorrência — Lei Federal nº 13.022/2014</div>
+    </div>
+    <div class="topbar-meta">
+      <div class="clock" id="clock">--:--:--</div>
+      <div id="dateLabel">—</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabForm" onclick="setView('form')">+ Novo Registro</button>
+    <button class="tab-btn" id="tabList" onclick="setView('list')">Ocorrências Registradas</button>
+  </div>
+</div>
+
+<main id="app"></main>
+
+<footer class="app-footer">
+  Guarda Civil Municipal de Matão/SP — Av. Taquaritinga, 1171, Las Lomas, Matão/SP · Uso interno e operacional · Dados armazenados apenas neste navegador.
+</footer>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastMsg"></span></div>
+
+<script>
+/* ================= Estado ================= */
+let occurrences = [];
+let currentView = 'form';
+let detailId = null;
+let envolvidos = [];
+let envolvidoSeq = 0;
+
+const NATUREZAS = [
+  "Apoio a órgão de segurança (PM/PC/Bombeiros/SAMU)",
+  "Perturbação do sossego público",
+  "Dano ao patrimônio público municipal",
+  "Comércio ambulante irregular",
+  "Ocupação irregular de via/logradouro público",
+  "Apoio à fiscalização de trânsito",
+  "Acidente de trânsito",
+  "Pessoa em situação de rua",
+  "Animal em via pública / maus-tratos",
+  "Flagrante delito",
+  "Localização de objeto/pessoa",
+  "Atendimento em escola municipal",
+  "Vandalismo / pichação",
+  "Perturbação em evento / equipamento público",
+  "Ronda escolar / patrulhamento preventivo",
+  "Outros"
+];
+
+const ORIGENS = [
+  "Central de Operações (COPOM/153)",
+  "Via rádio — guarnição em rondas",
+  "Presencial / diligência da guarnição",
+  "Solicitação da Prefeitura Municipal",
+  "Denúncia via aplicativo/telefone",
+  "Encaminhamento de outro órgão"
+];
+
+const PROVIDENCIAS = [
+  "Polícia Militar acionada",
+  "Corpo de Bombeiros acionado",
+  "SAMU acionado",
+  "Conselho Tutelar acionado",
+  "Encaminhado à Delegacia de Polícia",
+  "Lavrado auto de infração administrativa",
+  "Material apreendido",
+  "Orientação/advertência verbal",
+  "Vítima encaminhada a unidade de saúde",
+  "Outro órgão municipal acionado"
+];
+
+/* ================= Storage (localStorage — dados ficam neste dispositivo/navegador) ================= */
+const STORAGE_KEY = 'gcm-matao:occurrences';
+async function loadOccurrences(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    occurrences = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    occurrences = [];
+  }
+}
+async function saveOccurrences(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(occurrences));
+  }catch(e){
+    console.error('Falha ao salvar', e);
+    showToast('Erro ao salvar. O armazenamento pode estar cheio.');
+  }
+}
+
+function nextProtocol(){
+  const year = new Date().getFullYear();
+  const count = occurrences.filter(o => o.protocolo.includes('-'+year+'-')).length + 1;
+  return `BO-GCM-MTO-${year}-${String(count).padStart(4,'0')}`;
+}
+
+/* ================= Clock ================= */
+function tickClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('pt-BR');
+  document.getElementById('dateLabel').textContent = now.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+}
+setInterval(tickClock,1000);
+
+/* ================= Toast ================= */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+/* ================= Envolvidos ================= */
+function addEnvolvido(tipo){
+  envolvidoSeq++;
+  envolvidos.push({
+    id: envolvidoSeq, tipo: tipo || 'Comunicante', nome:'', rg:'', cpf:'',
+    nascimento:'', filiacao:'', endereco:'', telefone:'', lesao:'nao', obs:''
+  });
+  renderForm();
+}
+function removeEnvolvido(id){
+  envolvidos = envolvidos.filter(e=>e.id!==id);
+  renderForm();
+}
+function updateEnvolvido(id, field, value){
+  const e = envolvidos.find(x=>x.id===id);
+  if(e) e[field]=value;
+}
+
+/* ================= View switching ================= */
+function setView(view){
+  currentView = view;
+  document.getElementById('tabForm').classList.toggle('active', view==='form');
+  document.getElementById('tabList').classList.toggle('active', view==='list');
+  render();
+}
+
+function render(){
+  if(currentView==='form') renderForm();
+  else if(currentView==='list') renderList();
+  else if(currentView==='detail') renderDetail();
+}
+
+/* ================= FORM ================= */
+function esc(s){ return (s||'').toString().replace(/"/g,'&quot;'); }
+
+function renderForm(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+  <div class="card">
+    <div class="section">
+      <div class="section-head"><span class="section-num">01</span><h2>Dados da guarnição</h2></div>
+      <div class="section-hint">Identificação da equipe e forma como a ocorrência chegou ao conhecimento da guarnição.</div>
+      <div class="grid grid-4">
+        <div class="field"><label>Data</label><input type="date" id="f_data"></div>
+        <div class="field"><label>Hora de início</label><input type="time" id="f_horaInicio"></div>
+        <div class="field"><label>Hora de término</label><input type="time" id="f_horaFim"></div>
+        <div class="field"><label>Viatura / Prefixo</label><input type="text" id="f_viatura" placeholder="Ex: VTR-08"></div>
+      </div>
+      <div class="grid grid-2" style="margin-top:14px;">
+        <div class="field"><label>GCMs de serviço (nome / matrícula)</label><input type="text" id="f_gcms" placeholder="Ex: GCM Silva (mat. 1234), GCM Souza (mat. 5678)"></div>
+        <div class="field"><label>Origem da comunicação</label>
+          <select id="f_origem">${ORIGENS.map(o=>`<option>${o}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="grid grid-2" style="margin-top:14px;">
+        <div class="field"><label>Nome do solicitante / comunicante</label><input type="text" id="f_solicitante"></div>
+        <div class="field"><label>Telefone para contato</label><input type="tel" id="f_solicitanteTel" placeholder="(16) 9XXXX-XXXX"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="section-num">02</span><h2>Local da ocorrência</h2></div>
+      <div class="grid grid-3">
+        <div class="field" style="grid-column:span 2;"><label>Endereço (rua, número)</label><input type="text" id="f_endereco"></div>
+        <div class="field"><label>Bairro</label><input type="text" id="f_bairro"></div>
+      </div>
+      <div class="grid grid-2" style="margin-top:14px;">
+        <div class="field"><label>Complemento / ponto de referência</label><input type="text" id="f_complemento" placeholder="Ex: em frente à EMEF, próximo à praça..."></div>
+        <div class="field"><label>Ponto notável (opcional)</label><input type="text" id="f_ponto" placeholder="Escola, praça, prédio público, comércio..."></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="section-num">03</span><h2>Natureza da ocorrência</h2></div>
+      <div class="grid grid-2">
+        <div class="field"><label>Categoria</label>
+          <select id="f_natureza">${NATUREZAS.map(n=>`<option>${n}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Código interno (opcional)</label><input type="text" id="f_codigo" placeholder="Ex: 07.2"></div>
+      </div>
+      <div class="field" style="margin-top:14px;"><label>Descrição complementar da natureza</label><input type="text" id="f_naturezaDesc" placeholder="Detalhe breve, se necessário"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="section-num">04</span><h2>Qualificação dos envolvidos</h2></div>
+      <div class="section-hint">Adicione todas as pessoas relacionadas à ocorrência: comunicante, vítima(s), autor(es)/suspeito(s), testemunha(s) ou conduzido(s).</div>
+      <div id="envolvidosList">${renderEnvolvidosHTML()}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        <button class="add-btn ghost" onclick="addEnvolvido('Comunicante')">+ Comunicante</button>
+        <button class="add-btn ghost" onclick="addEnvolvido('Vítima')">+ Vítima</button>
+        <button class="add-btn ghost" onclick="addEnvolvido('Autor/Suspeito')">+ Autor/Suspeito</button>
+        <button class="add-btn ghost" onclick="addEnvolvido('Testemunha')">+ Testemunha</button>
+        <button class="add-btn ghost" onclick="addEnvolvido('Conduzido')">+ Conduzido</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="section-num">05</span><h2>Histórico da ocorrência</h2></div>
+      <div class="section-hint">Relato circunstanciado dos fatos, em ordem cronológica, com linguagem clara, objetiva e impessoal.</div>
+      <textarea id="f_historico" placeholder="Ex: Em patrulhamento de rotina pela Rua..., a guarnição foi acionada via rádio pela Central para atender..."></textarea>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="section-num">06</span><h2>Providências e encaminhamentos</h2></div>
+      <div class="checkrow" id="providenciasRow">
+        ${PROVIDENCIAS.map((p,i)=>`
+          <label class="chip" id="chip_${i}">
+            <input type="checkbox" onchange="toggleChip(${i})"> ${p}
+          </label>`).join('')}
+      </div>
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div class="field"><label>Material apreendido (descrição)</label><input type="text" id="f_material" placeholder="Se não houver, deixe em branco"></div>
+        <div class="field"><label>Entregue a / encaminhado para</label><input type="text" id="f_entregue" placeholder="Ex: Delegacia Seccional de Matão"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><span class="section-num">07</span><h2>Responsável pelo registro</h2></div>
+      <div class="grid grid-3">
+        <div class="field"><label>Nome do GCM responsável</label><input type="text" id="f_respNome"></div>
+        <div class="field"><label>Matrícula</label><input type="text" id="f_respMat"></div>
+        <div class="field"><label>Graduação / posto</label><input type="text" id="f_respGrad" placeholder="Ex: GCM 2ª Classe"></div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-text" onclick="clearForm()">Limpar formulário</button>
+      <button class="btn-primary" onclick="submitOccurrence()">Registrar ocorrência</button>
+    </div>
+  </div>
+  `;
+  restoreProvidenciaChips();
+}
+
+function renderEnvolvidosHTML(){
+  if(envolvidos.length===0){
+    return `<div style="font-size:13px;color:var(--text-soft);padding:14px 0;">Nenhum envolvido adicionado ainda. Use os botões abaixo para incluir pessoas na ocorrência.</div>`;
+  }
+  return envolvidos.map(e => `
+    <div class="envolvido-card">
+      <div class="envolvido-head">
+        <span class="role-badge role-${e.tipo.replace('/','\\/')}">${e.tipo}</span>
+        <button class="remove-btn" onclick="removeEnvolvido(${e.id})">Remover</button>
+      </div>
+      <div class="grid grid-3">
+        <div class="field" style="grid-column:span 2;"><label>Nome completo</label>
+          <input type="text" value="${esc(e.nome)}" onchange="updateEnvolvido(${e.id},'nome',this.value)"></div>
+        <div class="field"><label>Data de nascimento</label>
+          <input type="date" value="${esc(e.nascimento)}" onchange="updateEnvolvido(${e.id},'nascimento',this.value)"></div>
+      </div>
+      <div class="grid grid-3" style="margin-top:12px;">
+        <div class="field"><label>RG</label><input type="text" value="${esc(e.rg)}" onchange="updateEnvolvido(${e.id},'rg',this.value)"></div>
+        <div class="field"><label>CPF</label><input type="text" value="${esc(e.cpf)}" onchange="updateEnvolvido(${e.id},'cpf',this.value)"></div>
+        <div class="field"><label>Telefone</label><input type="tel" value="${esc(e.telefone)}" onchange="updateEnvolvido(${e.id},'telefone',this.value)"></div>
+      </div>
+      <div class="grid grid-2" style="margin-top:12px;">
+        <div class="field"><label>Filiação (nome da mãe)</label><input type="text" value="${esc(e.filiacao)}" onchange="updateEnvolvido(${e.id},'filiacao',this.value)"></div>
+        <div class="field"><label>Endereço</label><input type="text" value="${esc(e.endereco)}" onchange="updateEnvolvido(${e.id},'endereco',this.value)"></div>
+      </div>
+      <div class="grid grid-2" style="margin-top:12px;">
+        <div class="field"><label>Há lesão aparente?</label>
+          <select onchange="updateEnvolvido(${e.id},'lesao',this.value)">
+            <option value="nao" ${e.lesao==='nao'?'selected':''}>Não</option>
+            <option value="sim" ${e.lesao==='sim'?'selected':''}>Sim</option>
+          </select>
+        </div>
+        <div class="field"><label>Observações</label><input type="text" value="${esc(e.obs)}" onchange="updateEnvolvido(${e.id},'obs',this.value)"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+let providenciaState = {};
+function toggleChip(i){
+  providenciaState[i] = !providenciaState[i];
+  document.getElementById('chip_'+i).classList.toggle('checked', providenciaState[i]);
+}
+function restoreProvidenciaChips(){
+  Object.keys(providenciaState).forEach(i=>{
+    if(providenciaState[i]){
+      const chip = document.getElementById('chip_'+i);
+      if(chip){ chip.classList.add('checked'); chip.querySelector('input').checked = true; }
+    }
+  });
+}
+
+function clearForm(){
+  envolvidos = [];
+  providenciaState = {};
+  renderForm();
+  showToast('Formulário limpo.');
+}
+
+async function submitOccurrence(){
+  const val = id => document.getElementById(id)?.value || '';
+  const data = val('f_data');
+  const natureza = val('f_natureza');
+  const endereco = val('f_endereco');
+  const historico = val('f_historico');
+
+  if(!data || !endereco || !historico.trim()){
+    showToast('Preencha ao menos data, endereço e histórico da ocorrência.');
+    return;
+  }
+
+  const providencias = PROVIDENCIAS.filter((p,i)=>providenciaState[i]);
+
+  const occ = {
+    id: Date.now(),
+    protocolo: nextProtocol(),
+    status: 'Registrada',
+    criadoEm: new Date().toISOString(),
+    data, horaInicio: val('f_horaInicio'), horaFim: val('f_horaFim'),
+    viatura: val('f_viatura'), gcms: val('f_gcms'), origem: val('f_origem'),
+    solicitante: val('f_solicitante'), solicitanteTel: val('f_solicitanteTel'),
+    endereco, bairro: val('f_bairro'), complemento: val('f_complemento'), ponto: val('f_ponto'),
+    natureza, codigo: val('f_codigo'), naturezaDesc: val('f_naturezaDesc'),
+    envolvidos: JSON.parse(JSON.stringify(envolvidos)),
+    historico,
+    providencias, material: val('f_material'), entregue: val('f_entregue'),
+    respNome: val('f_respNome'), respMat: val('f_respMat'), respGrad: val('f_respGrad')
+  };
+
+  occurrences.unshift(occ);
+  await saveOccurrences();
+  envolvidos = [];
+  providenciaState = {};
+  showToast(`Ocorrência registrada — protocolo ${occ.protocolo}`);
+  detailId = occ.id;
+  setView('detail');
+}
+
+/* ================= LIST ================= */
+function renderList(){
+  const app = document.getElementById('app');
+  const searchVal = (document.getElementById('searchInput')?.value || '').toLowerCase();
+
+  const filtered = occurrences.filter(o=>{
+    if(!searchVal) return true;
+    return (o.protocolo+o.natureza+o.bairro+o.endereco+o.solicitante).toLowerCase().includes(searchVal);
+  });
+
+  app.innerHTML = `
+    <div class="list-toolbar">
+      <input type="text" id="searchInput" placeholder="Buscar por protocolo, natureza, bairro ou solicitante..." oninput="renderList()">
+    </div>
+    <div class="card">
+      ${filtered.length===0 ? `
+        <div class="empty-state">
+          <div class="icon">🗂️</div>
+          <div>${occurrences.length===0 ? 'Nenhuma ocorrência registrada ainda.' : 'Nenhum resultado encontrado para essa busca.'}</div>
+        </div>
+      ` : filtered.map(o=>`
+        <div class="occ-row" onclick="openDetail(${o.id})">
+          <div class="occ-proto">${o.protocolo}</div>
+          <div>
+            <div class="occ-nat">${o.natureza}</div>
+            <div class="occ-sub">${o.endereco}${o.bairro? ' — '+o.bairro:''}</div>
+          </div>
+          <div class="occ-date">${formatDateBR(o.data)} ${o.horaInicio? '· '+o.horaInicio:''}</div>
+          <div class="occ-sub">${o.envolvidos.length} envolvido(s)</div>
+          <div class="status-pill status-${o.status}">${o.status}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  if(document.getElementById('searchInput')) document.getElementById('searchInput').value = searchVal;
+  document.getElementById('searchInput').focus();
+  // restore cursor position roughly
+  const inp = document.getElementById('searchInput');
+  if(inp) { const v=inp.value; inp.value=''; inp.value=v; }
+}
+
+function formatDateBR(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function openDetail(id){
+  detailId = id;
+  setView('detail');
+}
+
+/* ================= DETAIL ================= */
+function renderDetail(){
+  const o = occurrences.find(x=>x.id===detailId);
+  const app = document.getElementById('app');
+  if(!o){ app.innerHTML = `<div class="card"><div class="empty-state">Ocorrência não encontrada.</div></div>`; return; }
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="doc">
+        <div class="doc-head">
+          <div>
+            <p class="doc-title">Boletim de Ocorrência — Guarda Civil Municipal de Matão/SP</p>
+            <p class="doc-sub">Secretaria Municipal de Segurança Pública · Lei Federal nº 13.022/2014</p>
+          </div>
+          <div class="doc-proto">
+            <div class="lbl">Protocolo</div>
+            <div class="num">${o.protocolo}</div>
+            <div style="margin-top:6px;"><span class="status-pill status-${o.status}">${o.status}</span></div>
+          </div>
+        </div>
+
+        <div class="doc-block">
+          <h3>Dados da guarnição</h3>
+          <div class="doc-grid">
+            <div><span>Data</span>${formatDateBR(o.data)}</div>
+            <div><span>Horário</span>${o.horaInicio||'—'} ${o.horaFim? 'às '+o.horaFim:''}</div>
+            <div><span>Viatura</span>${o.viatura||'—'}</div>
+            <div style="grid-column:span 2;"><span>GCMs de serviço</span>${o.gcms||'—'}</div>
+            <div><span>Origem da comunicação</span>${o.origem||'—'}</div>
+            <div><span>Solicitante</span>${o.solicitante||'—'}</div>
+            <div><span>Telefone</span>${o.solicitanteTel||'—'}</div>
+          </div>
+        </div>
+
+        <div class="doc-block">
+          <h3>Local da ocorrência</h3>
+          <div class="doc-grid">
+            <div style="grid-column:span 2;"><span>Endereço</span>${o.endereco||'—'}</div>
+            <div><span>Bairro</span>${o.bairro||'—'}</div>
+            <div style="grid-column:span 2;"><span>Complemento / referência</span>${o.complemento||'—'}</div>
+            <div><span>Ponto notável</span>${o.ponto||'—'}</div>
+          </div>
+        </div>
+
+        <div class="doc-block">
+          <h3>Natureza da ocorrência</h3>
+          <div class="doc-grid">
+            <div style="grid-column:span 2;"><span>Categoria</span>${o.natureza}</div>
+            <div><span>Código</span>${o.codigo||'—'}</div>
+          </div>
+          ${o.naturezaDesc? `<p style="font-size:13.5px;margin-top:10px;">${o.naturezaDesc}</p>`:''}
+        </div>
+
+        <div class="doc-block">
+          <h3>Qualificação dos envolvidos (${o.envolvidos.length})</h3>
+          ${o.envolvidos.length===0? '<p style="font-size:13px;color:var(--text-soft);">Nenhum envolvido registrado.</p>' :
+            o.envolvidos.map(e=>`
+              <div class="doc-envolvido">
+                <strong>${e.tipo}:</strong> ${e.nome||'(nome não informado)'} ${e.nascimento? '· Nasc. '+formatDateBR(e.nascimento):''}<br>
+                <span style="color:var(--text-soft);">RG: ${e.rg||'—'} · CPF: ${e.cpf||'—'} · Tel: ${e.telefone||'—'} · Lesão: ${e.lesao==='sim'?'Sim':'Não'}</span>
+                ${e.endereco? `<br><span style="color:var(--text-soft);">Endereço: ${e.endereco}</span>`:''}
+                ${e.filiacao? `<br><span style="color:var(--text-soft);">Filiação: ${e.filiacao}</span>`:''}
+                ${e.obs? `<br><span style="color:var(--text-soft);">Obs.: ${e.obs}</span>`:''}
+              </div>
+            `).join('')
+          }
+        </div>
+
+        <div class="doc-block">
+          <h3>Histórico da ocorrência</h3>
+          <p class="doc-narrative">${o.historico}</p>
+        </div>
+
+        <div class="doc-block">
+          <h3>Providências e encaminhamentos</h3>
+          ${o.providencias.length? `<ul style="margin:0;padding-left:18px;font-size:13.5px;">${o.providencias.map(p=>`<li>${p}</li>`).join('')}</ul>` : '<p style="font-size:13px;color:var(--text-soft);">Nenhuma providência marcada.</p>'}
+          <div class="doc-grid" style="margin-top:12px;">
+            <div style="grid-column:span 2;"><span>Material apreendido</span>${o.material||'—'}</div>
+            <div><span>Entregue a</span>${o.entregue||'—'}</div>
+          </div>
+        </div>
+
+        <div class="doc-block" style="margin-bottom:0;">
+          <h3>Responsável pelo registro</h3>
+          <div class="doc-grid">
+            <div><span>Nome</span>${o.respNome||'—'}</div>
+            <div><span>Matrícula</span>${o.respMat||'—'}</div>
+            <div><span>Graduação</span>${o.respGrad||'—'}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-actions">
+        <button class="btn-secondary" onclick="setView('list')">← Voltar à lista</button>
+        <button class="btn-secondary" onclick="window.print()">🖨 Imprimir / salvar PDF</button>
+        <button class="btn-secondary" onclick="cycleStatus(${o.id})">Alterar status</button>
+        <button class="btn-danger" onclick="deleteOccurrence(${o.id})">Excluir registro</button>
+      </div>
+    </div>
+  `;
+}
+
+async function cycleStatus(id){
+  const o = occurrences.find(x=>x.id===id);
+  const order = ['Registrada','Encaminhada','Resolvida'];
+  o.status = order[(order.indexOf(o.status)+1)%order.length];
+  await saveOccurrences();
+  renderDetail();
+  showToast('Status atualizado para: '+o.status);
+}
+
+async function deleteOccurrence(id){
+  if(!confirm('Tem certeza que deseja excluir este registro? Esta ação não pode ser desfeita.')) return;
+  occurrences = occurrences.filter(x=>x.id!==id);
+  await saveOccurrences();
+  showToast('Registro excluído.');
+  setView('list');
+}
+
+/* ================= Init ================= */
+(async function init(){
+  tickClock();
+  document.getElementById('app').innerHTML = `<div class="card"><div class="empty-state">Carregando…</div></div>`;
+  await loadOccurrences();
+  render();
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW falhou:', err));
+  });
+}
+</script>
+</body>
+</html>
